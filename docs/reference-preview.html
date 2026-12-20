@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Reference Checker · Browser Preview</title>
+<style>
+:root{--paper:#f6f5ef;--card:#fff;--ink:#1b2420;--muted:#4d5953;--line:#d5dad3;--accent:#175b46;--ok:#176044;--warn:#8b401a;--maybe:#684b12;--bad:#8a293c}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{width:min(1100px,100% - 36px);margin:0 auto;padding:30px 0 60px}a{color:var(--accent);text-underline-offset:.19em;font-weight:650}header{margin:22px 0 26px}.chip{color:var(--accent);background:#e0f0e7;padding:5px 11px;border-radius:20px;font-size:.8rem;font-weight:750}h1,h2,p{margin:0}h1{font:700 clamp(2.35rem,7vw,4.5rem)/1.08 Georgia,serif;margin:10px 0}h2{font-size:1.18rem;margin-bottom:5px}.intro{max-width:70ch}.scope,.help,.dim{color:var(--muted);font-size:.9rem}.scope{margin-top:7px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}label{display:block;font-weight:700;margin-top:15px}textarea,select{width:100%;margin-top:5px;padding:10px 12px;border:1px solid #838e86;border-radius:8px;background:#fff;color:var(--ink);font:inherit}textarea{min-height:158px;resize:vertical;font-family:ui-monospace,monospace;font-size:.9rem}button{display:block;margin-top:12px;padding:10px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-weight:750;cursor:pointer}button:hover{background:#104834}:focus-visible{outline:2px solid #805118;outline-offset:3px}#feedback{margin-top:10px;font-size:.9rem}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0;padding:0;list-style:none}.stats li{background:#f3f5f2;padding:7px 4px;border-radius:6px;text-align:center;font-size:.73rem;font-weight:680}.stats strong{display:block;font-size:1.23rem}.findings{padding:0;margin:0;list-style:none}.finding{border-top:1px solid var(--line);padding:11px 0}.finding p{margin-top:4px;font-size:.9rem}.tag{margin-left:8px;font-weight:750;font-size:.79rem}.resolved{color:var(--ok)}.retired{color:var(--warn)}.ambiguous{color:var(--maybe)}.missing,.error{color:var(--bad)}.catalog{margin-top:17px}summary{cursor:pointer;font-weight:750}.catalog ul{list-style:none;padding:0;margin:10px 0 0}.catalog li{border-top:1px solid var(--line);padding:7px 0;font-size:.87rem}footer{margin-top:17px;color:var(--muted);font-size:.85rem}code{overflow-wrap:anywhere}@media(max-width:740px){.grid{grid-template-columns:1fr}main{padding-top:20px}.panel{padding:15px}}@media(max-width:340px){.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><main>
+<a href="./index.html">← Back to gallery</a>
+<header><span class="chip">Browser-only preview · Fictional data</span><h1>Reference Checker</h1>
+<p class="intro">Find out which references in a draft point to current documents, which need replacing, and which need a closer look.</p>
+<p class="scope">This page checks an embedded sample catalog. It does not run the Python API or SQLite, connect to SharePoint, or save scan history. Drafts stay in this tab; use fictional text only.</p></header>
+<div class="grid">
+<section class="panel"><h2>Draft to check</h2><p class="help" id="help">Use double brackets around an ID or alias, such as <code>[[OPS-101]]</code>. Leave the text as-is or try a correction.</p>
+<label for="example">Example draft</label><select id="example"><option value="workshop">Workshop briefing · all four outcomes</option><option value="revised">Revised briefing · no unresolved references</option><option value="manual">Start with a blank draft</option></select>
+<label for="draft">Fictional draft</label><textarea id="draft" maxlength="6000" aria-describedby="help" spellcheck="false"></textarea>
+<button id="check" type="button">Check references</button>
+<p id="feedback" role="status"></p>
+<details class="catalog"><summary>See the six fictional catalog entries</summary><ul id="catalog"></ul></details></section>
+<section class="panel"><h2>Scan results</h2><p class="help">Each ID or alias is counted once. Repeated mentions are listed on its result.</p>
+<ul id="stats" class="stats" aria-label="Unique references by status"></ul><ul id="findings" class="findings"></ul></section>
+</div>
+<footer>Standalone portfolio demo; not the original workplace application. Suggestions are based on similar IDs and never edit the draft.</footer>
+</main>
+<script>
+"use strict";
+const catalog=[
+ ["OPS-101","Workshop opening checklist","OPEN"],
+ ["OPS-204","Equipment handover","HANDOVER"],
+ ["OPS-240","End-of-shift handover","HANDOVER"],
+ ["SAF-210","Visitor safety briefing","VISITOR"],
+ ["SAF-100","Old visitor induction",null,"SAF-210"],
+ ["QMS-320","Document review schedule","REVIEW"]
+];
+const sample={
+ workshop:"Before opening the workshop, follow [[OPS-101]].\nAsk visitors to read [[SAF-100]]. Use [[HANDOVER]] at the end of a shift.\nLog the review under [[QMS-321]]. Repeat [[OPS-101]] when training a new lead.",
+ revised:"Before opening the workshop, follow [[OPEN]].\nAsk visitors to read [[SAF-210]]. Use [[OPS-240]] at the end of a shift.\nLog the review under [[QMS-320]].",
+ manual:""
+};
+const labels={resolved:"Resolved",retired:"Retired",ambiguous:"Ambiguous",missing:"Missing"};
+const byID=new Map(catalog.map(row=>[row[0],row]));
+const current=catalog.filter(row=>!row[3]);
+function editDistance(a,b){
+ let prev=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+   const next=[i];
+   for(let j=1;j<=b.length;j++) next[j]=Math.min(next[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+   prev=next;
+ }
+ return prev[b.length];
+}
+function scan(draft){
+ if(typeof draft!=="string"||!draft.trim()||draft.length>6000) throw Error("Enter 1–6,000 characters of fictional text.");
+ const counts=new Map();
+ for(const [,raw] of draft.matchAll(/\[\[([A-Za-z0-9-]{2,32})\]\]/g)){
+   const token=raw.toUpperCase();
+   counts.set(token,(counts.get(token)||0)+1);
+ }
+ if(counts.size>80) throw Error("Use at most 80 distinct references.");
+ const stats={resolved:0,retired:0,ambiguous:0,missing:0};
+ const rows=Array.from(counts,([token,count])=>{
+   const exact=byID.get(token);
+   let status,targets;
+   if(exact){
+      status=exact[3]?"retired":"resolved";
+      targets=[exact[3]?byID.get(exact[3]):exact];
+   }else{
+      targets=current.filter(row=>row[2]===token);
+      status=targets.length===1?"resolved":targets.length>1?"ambiguous":"missing";
+      if(status==="missing"){
+        targets=current.map(row=>[row,editDistance(token,row[0])])
+        .filter(([,distance])=>distance<=2)
+        .sort((a,b)=>a[1]-b[1]||a[0][0].localeCompare(b[0][0]))
+        .slice(0,2).map(([row])=>row);
+      }
+   }
+   stats[status]++;
+   return {token,count,status,targets};
+ });
+ return {stats,rows};
+}
+function el(name,text,className){
+ const node=document.createElement(name);
+ if(text!==undefined) node.textContent=text;
+ if(className) node.className=className;
+ return node;
+}
+const get=id=>document.getElementById(id);
+const draft=get("draft"), example=get("example"), feedback=get("feedback");
+const stats=get("stats"), findings=get("findings");
+const targetText=([id,title])=>id+" · "+title;
+function show(){
+ feedback.classList.remove("error");
+ stats.replaceChildren();findings.replaceChildren();
+ let result;
+ try{result=scan(draft.value);}
+ catch(error){feedback.classList.add("error");feedback.textContent=error.message;return;}
+ const {stats:counts,rows}=result;
+ feedback.textContent=rows.length===0?"No marked references found. Try a marker such as [[OPS-101]].":rows.length+" unique reference"+(rows.length===1?"":"s")+" checked.";
+ for(const [key,label] of Object.entries(labels)){
+   const li=el("li",undefined,key);
+   li.append(el("strong",String(counts[key])),document.createTextNode(label));stats.append(li);
+ }
+ for(const {token,count,status,targets} of rows){
+   const li=el("li",undefined,"finding");
+   li.append(el("code","[["+token+"]]"),el("span",labels[status],"tag "+status));
+   const lead={resolved:"Current document: ",retired:"Listed replacement: ",ambiguous:"Choose the intended document: ",missing:"Possible match"+(targets.length===1?"":"es")+": "};
+   li.append(el("p",targets.length?lead[status]+targets.map(targetText).join("; "):"No similar current ID found."),el("p",count+" mention"+(count===1?"":"s")+" in the draft.","dim"));
+   findings.append(li);
+ }
+}
+for(const [id,title,alias,replacement] of catalog){
+ const item=el("li");
+ item.append(el("code",id),document.createTextNode(" · "+title+(alias?" · alias "+alias:"")+(replacement?" · retired, use "+replacement:"")));
+ get("catalog").append(item);
+}
+example.addEventListener("change",()=>{
+ draft.value=sample[example.value];
+ if(example.value==="manual"){
+   stats.replaceChildren();findings.replaceChildren();feedback.classList.remove("error");
+   feedback.textContent="Enter a fictional draft, then check it.";draft.focus();
+ }else show();
+});
+draft.addEventListener("input",()=>{
+ feedback.classList.remove("error");feedback.textContent="Draft changed. Check again to refresh the results.";
+ stats.replaceChildren();findings.replaceChildren();
+});
+get("check").addEventListener("click",show);
+example.value="workshop";draft.value=sample.workshop;show();
+</script>
+</body></html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>BidDesk · Live portfolio preview</title>
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;color:#173028;background:#eff3ed;--ink:#173028;--muted:#4c6158;--teal:#166142;--border:#ccd8ce;--paper:#fffefa;--dark:#162d25}
+*{box-sizing:border-box}body{margin:0}.wrap{width:min(100% - 2rem,1040px);margin-inline:auto}header{background:var(--dark);color:#fff}.top{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:1rem 0}.wordmark{font-size:1.25rem;font-weight:840;letter-spacing:-.05em}.wordmark span{color:#9ce0ab}header a{color:#f1fcf6;text-underline-offset:.25rem}.intro{padding:2.55rem 0 1.5rem}.kicker{font-size:.74rem;letter-spacing:.13em;font-weight:850;color:var(--teal);margin:0 0 .4rem}.intro h1{font-size:clamp(2.25rem,6.5vw,4.25rem);line-height:1;letter-spacing:-.07em;margin:.5rem 0 .8rem}.intro p:last-child{margin:0;max-width:64ch;color:var(--muted)}.notice{border:1px solid var(--border);border-radius:12px;background:#e5efe4;padding:.68rem .85rem;font-size:.88rem;margin:0 0 1rem}.grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:1rem;align-items:start}.card{background:var(--paper);border:1px solid var(--border);border-radius:18px;padding:1.25rem;box-shadow:0 7px 24px #1832280b}.card h2{margin:0;font-size:1.45rem;letter-spacing:-.04em}.card-top{display:flex;justify-content:space-between;align-items:start;gap:.8rem;flex-wrap:wrap;margin-bottom:1rem}.muted{color:var(--muted);font-size:.87rem}.field,fieldset{margin:0 0 .85rem}label,legend{font-weight:700}input,select,button{font:inherit}input,select{color:var(--ink);display:block;width:100%;padding:.58rem .68rem;border:1px solid #90a698;background:#fff;border-radius:8px}input{margin-top:.25rem}fieldset{border:0;padding:0;min-width:0}.rating{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,7.7rem);gap:.6rem;align-items:center;padding:.6rem .1rem;border-bottom:1px solid #dce5dc}.rating .muted{font-weight:450;display:block}.rating select{padding:.4rem .5rem}.range-guide{margin:.25rem 0 .55rem}button{cursor:pointer;border:1px solid #a3beaa;background:#e7f1e7;border-radius:8px;padding:.48rem .68rem;color:#174c33;font-weight:750;font-size:.86rem}button:hover{background:#d8ebdb}:focus-visible{outline:3px solid #2d6995;outline-offset:3px}.result{border-top:4px solid var(--teal)}.score-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:.7rem;margin:.75rem 0 .35rem}.score{font-size:3rem;letter-spacing:-.09em;font-weight:850;line-height:1}.score small{font-size:1rem;color:var(--muted);letter-spacing:0;margin-left:.25rem}.tag{background:#f6e9c8;color:#614813;border-radius:999px;padding:.15rem .55rem;font-weight:800;text-transform:uppercase;font-size:.76rem}.tag.bid{background:#dcf0dc;color:#165338}.tag.no-bid{background:#fbe4df;color:#8a322b}.why{margin:.45rem 0 .65rem}.breakdown{padding:0;list-style:none;margin:.75rem 0}.breakdown li{display:flex;justify-content:space-between;gap:.5rem;border-bottom:1px solid #dce5dc;padding:.37rem 0;font-size:.88rem}.points{white-space:nowrap;font-variant-numeric:tabular-nums}.result-name{overflow-wrap:anywhere;font-weight:730;margin:.45rem 0 0}.policy{margin:.7rem 0 0}.footer{margin:1.15rem 0 1.6rem}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}.card{padding:1rem}.intro{padding:1.6rem 0 1.1rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><a href="./index.html">← Back to gallery</a><div class="wordmark">Bid<span>Desk</span></div></div></header>
+<main class="wrap">
+  <div class="intro"><p class="kicker">INTERACTIVE PORTFOLIO PREVIEW</p><h1>Is this bid worth pursuing?</h1><p>Change any rating and see exactly how the recommendation changes. The opportunity and scoring rules are fictional.</p></div>
+  <p class="notice"><strong>Browser-only preview.</strong> This page does not run the Python API, use SQLite, or save assessments. The runnable Python source is available separately.</p>
+  <div class="grid">
+    <section class="card" aria-labelledby="input-heading">
+      <div class="card-top"><div><p class="kicker">01 / INPUTS</p><h2 id="input-heading">Try an assessment</h2></div><button type="button" id="reset">Reset fictional example</button></div>
+      <div class="field"><label for="opportunity">Fictional opportunity</label><input id="opportunity" maxlength="80" value="Riverside community hub"></div>
+      <fieldset><legend>Rate each criterion</legend><p class="muted range-guide">0 = poor · 4 = strong</p><div id="ratings"></div></fieldset>
+    </section>
+    <section class="card result" aria-labelledby="result-heading">
+      <p class="kicker">02 / LIVE RESULT</p><h2 id="result-heading">Recommendation</h2>
+      <div aria-live="polite" aria-atomic="true">
+        <div class="score-row"><span class="score"><span id="score">68</span><small>/100</small></span><span class="tag" id="decision">Review</span></div>
+        <p class="result-name" id="name">Riverside community hub</p><p class="why" id="why"></p>
+      </div>
+      <ul class="breakdown" aria-label="Score breakdown" id="breakdown"></ul>
+      <p class="muted policy">70–100: Bid · 50–69: Review · Under 50 or no team availability: No bid.</p>
+    </section>
+  </div>
+  <p class="footer muted">An illustrative decision workflow, not procurement advice.</p>
+  <noscript><p>This interactive demo requires JavaScript.</p></noscript>
+</main>
+<script>
+"use strict";
+// MODEL START
+const criteria = [
+  {key:"fit", label:"Project fit", weight:40},
+  {key:"capacity", label:"Team availability", weight:35},
+  {key:"clarity", label:"Scope clarity", weight:25}
+];
+const sample = {fit:4, capacity:1, clarity:3};
+function assess(ratings) {
+  const rows = criteria.map(c => ({...c, rating:ratings[c.key], points:ratings[c.key]*c.weight/4}));
+  const score = Math.round(rows.reduce((total,row) => total + row.points, 0));
+  if (ratings.capacity === 0) return {rows,score,result:"No bid",tone:"no-bid",why:"No team availability blocks a bid, even if the weighted score reaches the review range."};
+  if (score >= 70) return {rows,score,result:"Bid",tone:"bid",why:"The total meets the 70-point bid threshold."};
+  if (score >= 50) return {rows,score,result:"Review",tone:"",why:"The total is in the review range. Check the weakest criterion before committing."};
+  return {rows,score,result:"No bid",tone:"no-bid",why:"The total is below the 50-point review threshold."};
+}
+// MODEL END
+const byId = id => document.getElementById(id);
+const element = (tag,text,cls) => {
+  const node = document.createElement(tag);
+  if(text !== undefined) node.textContent = text;
+  if(cls) node.className = cls;
+  return node;
+};
+for (const c of criteria) {
+  const row = element("div",undefined,"rating");
+  const label = element("label",c.label);
+  label.htmlFor = "rating-" + c.key;
+  label.append(element("span",c.weight+"% weight","muted"));
+  const select = element("select");
+  select.id = label.htmlFor;
+  ["0 · Poor","1 · Limited","2 · Adequate","3 · Good","4 · Strong"].forEach((label,value) => {
+    const option = element("option",label);
+    option.value = String(value);
+    select.append(option);
+  });
+  select.value = String(sample[c.key]);
+  select.addEventListener("change",render);
+  row.append(label,select);
+  byId("ratings").append(row);
+}
+function render() {
+  const ratings = Object.fromEntries(criteria.map(c => [c.key,Number(byId("rating-"+c.key).value)]));
+  const result = assess(ratings);
+  byId("score").textContent = result.score;
+  byId("decision").textContent = result.result;
+  byId("decision").className = "tag " + result.tone;
+  byId("why").textContent = result.why;
+  byId("name").textContent = byId("opportunity").value.trim() || "Untitled fictional opportunity";
+  byId("breakdown").replaceChildren(...result.rows.map(r => {
+    const li = element("li");
+    li.append(element("span",r.label + " · " + r.rating + "/4"),element("span",r.points + " pts","points"));
+    return li;
+  }));
+}
+byId("opportunity").addEventListener("change",render);
+byId("reset").addEventListener("click",() => {
+  byId("opportunity").value = "Riverside community hub";
+  criteria.forEach(c => { byId("rating-"+c.key).value = String(sample[c.key]); });
+  render();
+});
+render();
+</script>
+</body>
+</html>
