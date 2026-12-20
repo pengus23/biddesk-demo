@@ -2,7 +2,15 @@
 
 A small full-stack portfolio demo: form an illustrative bid recommendation, explain the score, and save an assessment for review later. The browser UI sends JSON to a Python HTTP API, which validates the ratings, computes the outcome, and stores the record in SQLite. It needs no dependencies, accounts or network services.
 
-**Provenance:** This is an AI-assisted, clean-room portfolio adaptation of a general bid-decision workflow. The code, illustrative scoring rules and examples are separate from the original workplace application. The demo does not include the original source, employer data, decision rules, files, or SharePoint integration. It is not an official procurement tool.
+## More demos in this repo
+
+| Demo | What to try | Run it |
+| --- | --- | --- |
+| **Reference Checker** | Scan a fictional draft for missing, ambiguous and retired references, then revisit its saved results. | Run `python reference_checker.py --port 8001` and open `http://127.0.0.1:8001`. [Guide and API](REFERENCE-CHECKER.md) |
+| **Photo Storage Optimizer** | Compare image dimensions and file sizes without sending files anywhere. | Download [photo-storage-demo.html](photo-storage-demo.html) using GitHub’s **Download raw file** button, then open it in your browser. |
+| **Routing Reliability Lab** | Compare fictional single-route and backup-route configurations with repeatable simulation and an exact benchmark. | Download [configuration-simulator-demo.html](configuration-simulator-demo.html) using GitHub’s **Download raw file** button, then open it in your browser. |
+
+These are standalone demos using fictional examples. They are separate from the original workplace applications and contain no workplace source code, data, or links.
 
 ## Run it
 
@@ -42,7 +50,7 @@ The API, not the browser, is responsible for input validation and scoring. Malfo
 python -B -m unittest -v
 ```
 
-Tests cover thresholds and availability, invalid inputs, frontend asset delivery, creating and finding records over HTTP, and persistence when a second server instance opens the same temporary database. The tests do not touch a demo user's saved database.
+Tests cover thresholds and availability, invalid inputs, frontend asset delivery, creating and finding records over HTTP, and persistence when a second server instance opens the same temporary database. The tests do not touch a demo user's saved database. Running from the repo root also runs the Reference Checker tests.
 
 ## Scope
 

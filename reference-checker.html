@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Reference Checker</title><link rel="stylesheet" href="/reference-checker.css"><script src="/reference-checker.js" defer></script>
+</head>
+<body>
+<header><div class="mast"><span class="mark" aria-hidden="true">[[ ]]</span><span>Reference Checker</span><span class="tag">Fictional workspace</span></div></header>
+<main>
+  <section class="hero"><p class="eyebrow">DOCUMENT QUALITY / LOCAL DEMO</p><h1>Know where every reference leads.</h1><p>Check a draft against a sample document catalog. Find broken links, retired documents and references that need a human decision.</p></section>
+  <div class="grid">
+    <section class="panel input-panel" aria-labelledby="input-title">
+      <div class="panel-head"><h2 id="input-title">Draft to scan</h2><button id="sample" type="button" class="quiet">Load sample</button></div>
+      <form id="scan-form">
+        <label for="label">Scan name</label><input id="label" maxlength="80" placeholder="e.g. Workshop induction">
+        <label for="draft">Fictional draft</label><textarea id="draft" maxlength="6000" rows="7" required aria-describedby="syntax"></textarea>
+        <p id="syntax" class="hint">Use reference markers like <code>[[OPS-101]]</code>. Use fictional text only; the draft itself is not stored.</p>
+        <button id="scan-button" type="submit" class="primary">Check references <span aria-hidden="true">→</span></button>
+        <p id="feedback" role="status" class="feedback"></p>
+      </form>
+    </section>
+    <aside class="panel catalog" aria-labelledby="catalog-title"><h2 id="catalog-title">Sample catalog</h2><p class="hint">The six fictional documents the API checks against.</p><ul id="documents"></ul></aside>
+    <section class="panel results" aria-labelledby="results-title">
+      <div class="panel-head"><h2 id="results-title">Scan results</h2><span id="scan-label" class="hint"></span></div>
+      <p id="results-empty" class="hint">Run the sample to see all four reference states.</p>
+      <div id="summary" class="summary" aria-label="Finding counts"></div><ul id="findings" aria-live="polite"></ul>
+    </section>
+    <aside class="panel history" aria-labelledby="history-title"><h2 id="history-title">Recent scans</h2><p class="hint">Results are saved locally in SQLite.</p><ul id="history"></ul></aside>
+  </div>
+</main>
+<footer>Standalone portfolio demo. No workplace files, accounts or external services.</footer>
+</body></html>

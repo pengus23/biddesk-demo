@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routing Reliability Lab</title>
+<style>
+:root{color-scheme:light;--out:#f1f5f4;--paper:#fff;--ink:#132c2e;--soft:#4f6262;--line:#ccdad7;--teal:#116d59;--mint:#dceee7;--violet:#493d93;--lav:#ebe7f9}
+*{box-sizing:border-box}body{margin:0;background:var(--out);color:var(--ink);font:16px/1.45 system-ui,sans-serif}header{background:#123333;color:white;padding:17px 22px}.nav,main,footer{max-width:1060px;margin:auto}.nav{display:flex;align-items:center;justify-content:space-between;gap:14px;font-weight:740}.nav small{font-weight:550;color:#c0e4da}main{padding:40px 22px 20px}.eyebrow{font-size:.73rem;color:var(--teal);font-weight:800;letter-spacing:.14em;margin:0 0 10px}h1{font-weight:800;margin:0;letter-spacing:-.05em;line-height:1.04;font-size:clamp(2.15rem,5.5vw,4rem);max-width:16ch}.intro{max-width:65ch;color:var(--soft);margin:15px 0 26px}.grid{display:grid;grid-template-columns:minmax(230px, .9fr) minmax(0,1.7fr);gap:16px;align-items:start}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}h2{margin:0 0 10px;font-size:1.15rem}h3{margin:0;font-size:.95rem}label{display:block;font-size:.85rem;font-weight:740;margin:0 0 4px}.control{min-width:0}input{width:100%;padding:8px;border:1px solid #91aaa4;border-radius:7px;color:var(--ink);background:#fff;font:inherit}.controls{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:13px 0}.narrow{margin:0 0 13px}button{padding:.62rem .8rem;border-radius:7px;cursor:pointer;background:var(--teal);color:#fff;border:1px solid transparent;font:inherit;font-weight:720}button.alt{background:white;color:var(--teal);border-color:var(--line)}.actions{display:flex;gap:7px;flex-wrap:wrap}.explain{color:var(--soft);font-size:.85rem;margin:5px 0 12px}.error{color:#963736;min-height:1.3em;font-size:.88rem;margin:7px 0 0}.chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.legend{font-size:.83rem;color:var(--soft);margin:0}.metric{margin:18px 0}.values{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}.numbers{font-variant-numeric:tabular-nums;font-size:.88rem}.track{position:relative;height:13px;margin:7px 0 0;background:#ecf1ef;border-radius:7px}.fill{height:100%;border-radius:7px;background:var(--teal)}.dual{background:var(--violet)}.expected{position:absolute;top:-3px;height:19px;width:2px;background:#142228;transform:translateX(-1px);border-radius:1px}.scale{display:flex;justify-content:space-between;color:var(--soft);font-size:.7rem;margin-top:4px}.callout{background:var(--mint);padding:13px 14px;border-radius:9px;margin:16px 0 8px;font-size:.9rem}.detail{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}details summary{cursor:pointer;font-weight:740}code{background:#f0f4f3;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere}footer{color:var(--soft);font-size:.82rem;padding:0 22px 28px}:focus-visible{outline:3px solid #654ad2;outline-offset:3px}button:disabled{opacity:.56;cursor:not-allowed}@media(max-width:715px){main{padding-top:26px}.grid{grid-template-columns:1fr}.card{padding:17px}}@media(max-width:345px){.controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="nav"><span>Routing Reliability Lab</span><small>Fictional warehouse</small></div></header>
+<main>
+<p class="eyebrow">REPRODUCIBLE SIMULATION · STANDALONE DEMO</p>
+<h1>What does a backup route actually buy?</h1>
+<p class="intro">A fictional warehouse routes parcels through a shared scanner and a sorting gate. Compare one gate with two parallel gates. Redundancy helps when a gate fails, but both configurations stop if the scanner fails.</p>
+<div class="grid">
+<section class="card" aria-labelledby="controlTitle">
+<h2 id="controlTitle">Scenario settings</h2>
+<form id="scenario">
+<div class="controls">
+<div class="control"><label for="scanner">Scanner failure (%)</label><input type="number" id="scanner" min="0" max="100" step=".1" value="5" required></div>
+<div class="control"><label for="gate">Gate A failure (%)</label><input type="number" id="gate" min="0" max="100" step=".1" value="14" required></div>
+<div class="control"><label for="backup">Gate B failure (%)</label><input type="number" id="backup" min="0" max="100" step=".1" value="18" required></div>
+<div class="control"><label for="trials">Trials</label><input type="number" id="trials" min="1" max="200000" step="1" value="20000" required></div>
+</div>
+<div class="narrow"><label for="seed">Random seed</label><input type="number" id="seed" min="0" max="4294967295" step="1" value="2026" required><p class="explain">Same settings and seed give the same run. Rates are fictional.</p></div>
+<div class="actions"><button type="submit">Run comparison</button><button type="button" class="alt" id="reset">Reset sample</button></div>
+<p class="error" role="status" id="error"></p>
+</form>
+</section>
+<section class="card" aria-labelledby="resultTitle">
+<div class="chart-head"><h2 id="resultTitle">Parcel routing success</h2><p class="legend">Bar: simulated · solid tick: exact</p></div>
+<div id="results" aria-live="polite"></div>
+<div class="detail"><details><summary>How are these numbers calculated?</summary>
+<p class="explain">Let <code>s</code>, <code>a</code> and <code>b</code> be the scanner, Gate A and Gate B failure probabilities. With independent failures, single-gate success is <code>(1 − s) × (1 − a)</code>. Parallel-gate success is <code>(1 − s) × (1 − a × b)</code>. The scanner is one shared step, not duplicated.</p>
+<p class="explain">For each trial, both options see the same simulated scanner and Gate A outcomes. The parallel design can also succeed through Gate B. The exact benchmark assumes independent, fixed rates and no change in throughput or workload.</p>
+</details></div>
+</section>
+</div>
+</main>
+<footer>Standalone demo, not the original calculator. This model uses fictional warehouse routing, does not model braking or real systems, and does not send or store data.</footer>
+<script id="model">
+const RoutingLab = (() => {
+  function rng(seed) {
+    let state = seed >>> 0;
+    return () => {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let n = Math.imul(state ^ (state >>> 15), 1 | state);
+      n = (n ^ (n + Math.imul(n ^ (n >>> 7), 61 | n))) >>> 0;
+      return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function bench(scanner, gate, backup) {
+    return {single: (1 - scanner) * (1 - gate), parallel: (1 - scanner) * (1 - gate * backup)};
+  }
+  function compare({scanner, gate, backup, trials, seed}) {
+    for (const p of [scanner, gate, backup]) {
+      if (!Number.isFinite(p) || p < 0 || p > 1) throw RangeError("Each failure rate must be 0–100%.");
+    }
+    if (!Number.isInteger(trials) || trials < 1 || trials > 200000) throw RangeError("Use between 1 and 200,000 whole trials.");
+    if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295) throw RangeError("Enter a whole seed between 0 and 4,294,967,295.");
+    const random = rng(seed);
+    let one = 0, two = 0;
+    for (let i = 0; i < trials; i++) {
+      const scannerWorks = random() >= scanner;
+      const gateWorks = random() >= gate;
+      const backupWorks = random() >= backup;
+      if (scannerWorks && gateWorks) one++;
+      if (scannerWorks && (gateWorks || backupWorks)) two++;
+    }
+    return { trials, one, two, exact: bench(scanner, gate, backup), ceiling: 1 - scanner };
+  }
+  return { compare };
+})();
+</script>
+<script>
+"use strict";
+const by = id => document.getElementById(id);
+const sample = {scanner:5, gate:14, backup:18, trials:20000, seed:2026};
+const percent = rate => (100*rate).toFixed(2) + "%";
+const count = new Intl.NumberFormat("en");
+const point = value => (value * 100).toFixed(2);
+function element(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function metric(name, successful, trials, expected, dual) {
+  const p = successful / trials;
+  const item = element("div",undefined,"metric");
+  const scores = element("div",undefined,"values");
+  scores.append(element("h3", name), element("span", percent(p) + " simulated · " + percent(expected) + " exact", "numbers"));
+  item.append(scores);
+  const track = element("div",undefined,"track");
+  track.setAttribute("aria-hidden","true");
+  const fill = element("div", undefined, dual ? "fill dual" : "fill");
+  fill.style.width = (p*100)+"%";
+  const tick = element("div",undefined,"expected");
+  tick.style.left = (expected*100)+"%";
+  track.append(fill,tick);
+  const scale = element("div",undefined,"scale");
+  scale.setAttribute("aria-hidden","true");
+  scale.append(element("span","0%"),element("span","50%"),element("span","100%"));
+  item.append(track, scale);
+  item.append(element("p", count.format(successful)+" of "+count.format(trials)+" parcels routed successfully.", "explain"));
+  return item;
+}
+function run() {
+  const error = by("error");
+  try {
+    const result = RoutingLab.compare({
+      scanner:by("scanner").valueAsNumber/100,
+      gate:by("gate").valueAsNumber/100,
+      backup:by("backup").valueAsNumber/100,
+      trials:by("trials").valueAsNumber,
+      seed:by("seed").valueAsNumber
+    });
+    const display = by("results");
+    display.replaceChildren(
+      metric("Single gate",result.one,result.trials,result.exact.single,false),
+      metric("Parallel gates",result.two,result.trials,result.exact.parallel,true),
+      element("p","Estimated gain: "+point((result.two-result.one)/result.trials)+" percentage points. Exact gain: "+point(result.exact.parallel-result.exact.single)+" points. The shared scanner caps either design at "+percent(result.ceiling)+".","callout")
+    );
+    error.textContent = "";
+  } catch (err) { error.textContent = err.message; }
+}
+by("scenario").addEventListener("submit", event => { event.preventDefault(); run(); });
+by("reset").addEventListener("click", () => { Object.entries(sample).forEach(([id,value]) => {by(id).value=value;}); run(); });
+run();
+</script>
+</body>
+</html>
