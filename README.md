@@ -1,0 +1,49 @@
+# BidDesk
+
+A small full-stack portfolio demo: form an illustrative bid recommendation, explain the score, and save an assessment for review later. The browser UI sends JSON to a Python HTTP API, which validates the ratings, computes the outcome, and stores the record in SQLite. It needs no dependencies, accounts or network services.
+
+**Provenance:** This is an AI-assisted, clean-room portfolio adaptation of a general bid-decision workflow. The code, illustrative scoring rules and examples are separate from the original workplace application. The demo does not include the original source, employer data, decision rules, files, or SharePoint integration. It is not an official procurement tool.
+
+## Run it
+
+1. From this directory, run `python app.py` with Python 3.10 or later. Use `python3` if that is the name installed on your machine.
+2. Open **http://127.0.0.1:8000**. Select **Try a fictional example**, then **Assess and save**. The example gives **68/100, Review**.
+3. Reload the page and check that the assessment is still in the log. You can select an older entry to view its explanation.
+4. Press Ctrl+C in the terminal to stop. Repeat step 1 to open the same database. The optional flags `--port 8001` and `--db sample.db` choose another port or database file.
+
+## How a decision is made
+
+Rate project fit, team availability, and scope clarity from 0 to 4. The API applies fictional weights of 40%, 35%, and 25%, then rounds the weighted score to a whole number out of 100. A score of 70 or above is a Bid, 50–69 is Review, and below 50 is No bid. Zero availability always returns No bid. The browser displays the criteria from the API rather than maintaining a separate copy of the policy.
+
+## API
+
+| Method and path | Purpose |
+|---|---|
+| `GET /api/policy` | Get the rating criteria, weights, thresholds and availability rule. |
+| `GET /api/assessments` | Get up to 50 saved records, newest first. |
+| `GET /api/assessments/{id}` | Get a saved record or a JSON 404. |
+| `POST /api/assessments` | Validate ratings, save the scored result, and return it with HTTP 201 and a Location header. |
+
+Example JSON body for the POST:
+
+```json
+{
+  "opportunity": "Riverside community hub",
+  "ratings": { "fit": 4, "capacity": 1, "clarity": 3 },
+  "notes": "Confirm staffing before committing."
+}
+```
+
+The API, not the browser, is responsible for input validation and scoring. Malformed JSON returns 400; a well-formed payload with invalid fields returns 422. Each record stores the original ratings, optional notes, score, recommendation and creation time. Queries use SQLite parameters.
+
+## Tests
+
+```sh
+python -B -m unittest -v
+```
+
+Tests cover thresholds and availability, invalid inputs, frontend asset delivery, creating and finding records over HTTP, and persistence when a second server instance opens the same temporary database. The tests do not touch a demo user's saved database.
+
+## Scope
+
+Local demo only. It binds to the loopback address and has no login, permissions system, migrations, or public hosting configuration. Keep all entries fictional. Before a real deployment, use a production server and add authentication, authorisation, deployment logging and a database migration plan.
