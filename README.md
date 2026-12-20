@@ -1,10 +1,12 @@
 # BidDesk
 
+**[Try all four demos in your browser](https://pengus23.github.io/biddesk-demo/).** No sign-in, Python or download needed for the live gallery. BidDesk and Reference Checker are browser-only previews there; their full Python and SQLite versions are in this repository.
+
 A small full-stack portfolio demo: form an illustrative bid recommendation, explain the score, and save an assessment for review later. The browser UI sends JSON to a Python HTTP API, which validates the ratings, computes the outcome, and stores the record in SQLite. It needs no dependencies, accounts or network services.
 
 ## Start here
 
-GitHub shows the source code; it does not run these apps. Choose **Code → Download ZIP** on GitHub and extract the whole folder first.
+To run the full versions on your computer, choose **Code → Download ZIP** on GitHub and extract the whole folder first.
 
 - **No Python needed:** Double-click `photo-storage-demo.html` or `configuration-simulator-demo.html` in the extracted folder. GitHub's file viewer shows the HTML source, not the running demo.
 - **Python needed:** For BidDesk and Reference Checker, open a terminal in the extracted folder and run the command below first. Keep that terminal open. A `127.0.0.1` address only works on the computer running that server.
