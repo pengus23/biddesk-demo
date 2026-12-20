@@ -4,11 +4,11 @@ A local full-stack demo for checking document references before a draft is publi
 
 ## Try it in one minute
 
-1. Unzip and open a terminal in this folder. Run **python reference_checker.py** (Python 3.10+; use **python3** if needed). No packages to install.
-2. Open **http://127.0.0.1:8000**. A fictional workshop draft is already loaded.
+1. Download the repo with **Code → Download ZIP**, extract it, and open a terminal in the extracted folder. Run `python reference_checker.py --port 8001` (Python 3.10+; use **python3** if needed). No packages to install.
+2. Keep the terminal running, then paste `http://127.0.0.1:8001` into your browser. This address is local to your computer. A fictional workshop draft is already loaded.
 3. Click **Check references**. The sample contains one unique reference in each of the four states. Note that OPS-101 appears twice but is counted once.
 4. Replace **[[SAF-100]]** with its suggested current ID, **[[SAF-210]]**, then scan again. Open the first scan from **Recent scans** to compare the two results.
-5. The history survives a server restart. Stop the server with Ctrl+C. Use **python reference_checker.py --db demo.sqlite3 --port 8001** for a different database or port.
+5. The history survives a server restart. Stop the server with Ctrl+C. Use `python reference_checker.py --db demo.sqlite3 --port 8002` to select a different database and port.
 
 ## How the pieces fit
 

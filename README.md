@@ -2,20 +2,27 @@
 
 A small full-stack portfolio demo: form an illustrative bid recommendation, explain the score, and save an assessment for review later. The browser UI sends JSON to a Python HTTP API, which validates the ratings, computes the outcome, and stores the record in SQLite. It needs no dependencies, accounts or network services.
 
+## Start here
+
+GitHub shows the source code; it does not run these apps. Choose **Code → Download ZIP** on GitHub and extract the whole folder first.
+
+- **No Python needed:** Double-click `photo-storage-demo.html` or `configuration-simulator-demo.html` in the extracted folder. GitHub's file viewer shows the HTML source, not the running demo.
+- **Python needed:** For BidDesk and Reference Checker, open a terminal in the extracted folder and run the command below first. Keep that terminal open. A `127.0.0.1` address only works on the computer running that server.
+
 ## More demos in this repo
 
 | Demo | What to try | Run it |
 | --- | --- | --- |
-| **Reference Checker** | Scan a fictional draft for missing, ambiguous and retired references, then revisit its saved results. | Run `python reference_checker.py --port 8001` and open `http://127.0.0.1:8001`. [Guide and API](REFERENCE-CHECKER.md) |
+| **Reference Checker** | Scan a fictional draft for missing, ambiguous and retired references, then revisit its saved results. | Run `python reference_checker.py --port 8001`, then paste `http://127.0.0.1:8001` into your browser. [Guide and API](REFERENCE-CHECKER.md) |
 | **Photo Storage Optimizer** | Compare image dimensions and file sizes without sending files anywhere. | Download [photo-storage-demo.html](photo-storage-demo.html) using GitHub’s **Download raw file** button, then open it in your browser. |
 | **Routing Reliability Lab** | Compare fictional single-route and backup-route configurations with repeatable simulation and an exact benchmark. | Download [configuration-simulator-demo.html](configuration-simulator-demo.html) using GitHub’s **Download raw file** button, then open it in your browser. |
 
 These are standalone demos using fictional examples. They are separate from the original workplace applications and contain no workplace source code, data, or links.
 
-## Run it
+## Run BidDesk
 
 1. From this directory, run `python app.py` with Python 3.10 or later. Use `python3` if that is the name installed on your machine.
-2. Open **http://127.0.0.1:8000**. Select **Try a fictional example**, then **Assess and save**. The example gives **68/100, Review**.
+2. With the server still running, paste `http://127.0.0.1:8000` into your browser. Select **Try a fictional example**, then **Assess and save**. The example gives **68/100, Review**.
 3. Reload the page and check that the assessment is still in the log. You can select an older entry to view its explanation.
 4. Press Ctrl+C in the terminal to stop. Repeat step 1 to open the same database. The optional flags `--port 8001` and `--db sample.db` choose another port or database file.
 
